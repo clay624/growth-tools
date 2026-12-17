@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Tools · split test calculator, budget planner, UTM builder</title>
+<meta name="description" content="Free tools for performance marketers: A/B split-test significance and chance-to-win, a funnel budget planner that works forwards or backwards, and a UTM builder with Meta and Google presets. Runs in your browser.">
+<meta property="og:title" content="Growth Tools">
+<meta property="og:description" content="Split-test calculator, funnel budget planner and UTM builder. Free, no sign-up, nothing leaves your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff6a1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--txt:#f4f4f5;--mute:#8b8b93;--or:#ff6a1a;--or2:#ff9a3c;--good:#3ddc84;--bad:#ff5a5a}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;
+ background-image:radial-gradient(900px 500px at 85% -10%,rgba(255,106,26,.22),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(255,106,26,.10),transparent 60%)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--or);box-shadow:0 0 18px var(--or)}
+.gh{color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+.gh:hover{color:var(--txt);border-color:var(--or)}
+h1{font-size:clamp(28px,6vw,44px);letter-spacing:-.035em;line-height:1.05;margin-bottom:8px}
+h1 span{background:linear-gradient(90deg,var(--or),var(--or2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);font-size:15px;margin-bottom:22px}
+.tabs{display:flex;gap:6px;padding:5px;background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(14px);margin-bottom:16px;overflow-x:auto}
+.tab{flex:1;white-space:nowrap;background:none;border:0;color:var(--mute);font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer}
+.tab.on{background:rgba(255,106,26,.16);color:var(--txt);box-shadow:inset 0 0 0 1px rgba(255,106,26,.45)}
+.tab:focus-visible,button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(14px)}
+.panel{display:none}.panel.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.g2{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:500}
+label[title]{cursor:help;text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px}
+input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--txt);font:500 15px 'JetBrains Mono',monospace;padding:11px 12px;border-radius:10px;outline:none}
+input:focus{border-color:var(--or)}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--or2);margin-bottom:12px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.hrow h3{margin:0}
+.out{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:500 22px 'JetBrains Mono',monospace;letter-spacing:-.02em}
+.stat small{color:var(--mute);font-size:12px}
+.verdict{margin-top:14px;padding:14px 16px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid var(--line);line-height:1.45}
+.verdict.good{background:rgba(61,220,132,.1);border-color:rgba(61,220,132,.4)}
+.verdict.wait{background:rgba(255,154,60,.1);border-color:rgba(255,154,60,.4)}
+.verdict.bad{background:rgba(255,90,90,.1);border-color:rgba(255,90,90,.4)}
+.note{color:var(--mute);font-size:12px;margin-top:10px;line-height:1.5}
+.bar{height:8px;background:rgba(255,255,255,.07);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),var(--or2));border-radius:9px;transition:width .3s}
+.url{margin-top:14px;display:flex;gap:8px}
+.url code{flex:1;font:500 13px 'JetBrains Mono',monospace;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;padding:12px;word-break:break-all;color:var(--or2)}
+.btn{background:var(--or);color:#111;border:0;font:700 14px Inter,sans-serif;padding:10px 18px;border-radius:10px;cursor:pointer}
+.ghost{background:none;color:var(--txt);border:1px solid var(--line);font:600 13px Inter,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer}
+.ghost:hover,.ghost.on{border-color:var(--or);background:rgba(255,106,26,.12)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.funnel{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;font-size:14px}
+.share{display:flex;justify-content:flex-end;margin-top:14px}
+footer{margin-top:28px;color:var(--mute);font-size:12px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#18181b;border:1px solid var(--or);padding:10px 16px;border-radius:999px;font-size:14px;transition:transform .25s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="logo"><span class="dot"></span>growth tools</div>
+ <a class="gh" href="https://github.com/clay624/growth-tools">Source on GitHub ↗</a>
+</header>
+<h1>Tools I use to <span>run paid growth.</span></h1>
+<p class="sub">Free, no sign-up. Everything runs in your browser. Nothing you type is sent anywhere.</p>
+
+<div class="tabs" role="tablist">
+ <button class="tab on" role="tab" data-p="ab">Split test</button>
+ <button class="tab" role="tab" data-p="fn">Budget planner</button>
+ <button class="tab" role="tab" data-p="utm">UTM builder</button>
+</div>
+
+<!-- SPLIT TEST -->
+<section class="panel on card" id="ab" role="tabpanel">
+ <div class="g2">
+  <div><h3>Control (A)</h3><div class="grid">
+   <div><label title="People who saw page A">Visitors</label><input id="va" type="number" min="0" value="1840"></div>
+   <div><label title="People who converted on page A">Conversions</label><input id="ca" type="number" min="0" value="147"></div></div></div>
+  <div><h3>Variant (B)</h3><div class="grid">
+   <div><label title="People who saw page B">Visitors</label><input id="vb" type="number" min="0" value="1795"></div>
+   <div><label title="People who converted on page B">Conversions</label><input id="cb" type="number" min="0" value="181"></div></div></div>
+ </div>
+ <div class="grid" style="margin-top:12px;grid-template-columns:minmax(150px,220px)">
+  <div><label title="How long the test has been live. Used to estimate days left.">Days running</label><input id="days" type="number" min="0" value="9"></div>
+ </div>
+ <div class="out" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))">
+  <div class="stat"><small>Rate A</small><b id="ra">–</b></div>
+  <div class="stat"><small>Rate B</small><b id="rb">–</b></div>
+  <div class="stat"><small>Lift</small><b id="lift">–</b></div>
+  <div class="stat" title="Two-tailed two-proportion z-test. 95% or more = significant."><small>Confidence</small><b id="conf">–</b><div class="bar"><i id="confbar"></i></div></div>
+  <div class="stat" title="Bayesian view: how likely B's true rate is higher than A's, given the data so far."><small>Chance B beats A</small><b id="pwin">–</b></div>
+  <div class="stat" title="95% range for the real lift, based on the data so far."><small>Likely lift range</small><b id="ci" style="font-size:17px">–</b></div>
+ </div>
+ <div class="verdict" id="verdict">–</div>
+ <p class="note" id="need"></p>
+ <p class="note">Tip: decide your sample size before you start and don't stop the moment it turns green. Peeking early is the #1 way split tests lie.</p>
+ <div class="share"><button class="ghost" data-share="ab">Copy link to these results</button></div>
+</section>
+
+<!-- BUDGET PLANNER -->
+<section class="panel card" id="fn" role="tabpanel">
+ <div class="hrow"><h3>Mode</h3><div class="pills">
+  <button class="ghost on" data-mode="fwd">Budget → sales</button>
+  <button class="ghost" data-mode="rev">Sales goal → budget</button></div></div>
+ <div class="grid">
+  <div id="budWrap"><label>Monthly ad budget ($)</label><input id="bud" type="number" min="0" value="10000"></div>
+  <div id="goalWrap" style="display:none"><label title="How many sales you want this month">Sales goal</label><input id="goal" type="number" min="0" value="20"></div>
+  <div><label>Cost per lead ($)</label><input id="cpl" type="number" min="0" value="40"></div>
+  <div><label title="Share of leads that book a call. Use 100 if leads buy directly.">Lead → booked %</label><input id="bk" type="number" min="0" max="100" value="30"></div>
+  <div><label title="Share of booked calls that show up. Use 100 if there's no call.">Show rate %</label><input id="sh" type="number" min="0" max="100" value="65"></div>
+  <div><label title="Share of shown calls that buy">Close rate %</label><input id="cl" type="number" min="0" max="100" value="20"></div>
+  <div><label>Revenue per sale ($)</label><input id="rev" type="number" min="0" value="3000"></div>
+ </div>
+ <div class="funnel" id="funnel"></div>
+ <div class="out">
+  <div class="stat"><small id="headK">Sales</small><b id="sales">–</b></div>
+  <div class="stat"><small>Cost per sale</small><b id="cps">–</b></div>
+  <div class="stat"><small>Revenue</small><b id="revt">–</b></div>
+  <div class="stat"><small>ROAS</small><b id="roas">–</b></div>
+  <div class="stat" title="The most you can pay per lead and still break even on ad spend"><small>Break-even CPL</small><b id="be">–</b></div>
+ </div>
+ <div class="verdict" id="lever">–</div>
+ <div class="share"><button class="ghost" data-share="fn">Copy link to this plan</button></div>
+</section>
+
+<!-- UTM -->
+<section class="panel card" id="utm" role="tabpanel">
+ <div class="hrow"><h3>Presets</h3><div class="pills">
+  <button class="ghost" data-preset="meta" title="Uses Meta's dynamic URL parameters, filled in automatically per ad">Meta ads</button>
+  <button class="ghost" data-preset="google" title="Uses Google Ads ValueTrack parameters">Google ads</button>
+  <button class="ghost" data-preset="email">Email</button></div></div>
+ <div class="grid">
+  <div style="grid-column:1/-1"><label>Landing page URL</label><input id="u" value="https://example.com/offer"></div>
+  <div><label>Source</label><input id="us" value="facebook"></div>
+  <div><label>Medium</label><input id="um" value="paid_social"></div>
+  <div><label>Campaign</label><input id="uc" value="spring_launch"></div>
+  <div><label title="Ad set or audience">Content</label><input id="ucn" value="lookalike_1pct"></div>
+  <div><label title="Creative or hook name">Term</label><input id="ut" value="hook_a"></div>
+ </div>
+ <div class="url"><code id="uout"></code><button class="btn" id="ucopy">Copy</button></div>
+ <p class="note">Values are lower-cased and spaces become underscores, so reports don't split "Facebook" and "facebook" into two rows. Dynamic parameters in {curly braces} are left as-is for the ad platform to fill in.</p>
+</section>
+
+<footer>Built by <a href="https://github.com/clay624" style="color:var(--or2)">@clay624</a> · MIT license</footer>
+</div>
+<div class="toast" id="toast">Copied</div>
+<script>
+const $=id=>document.getElementById(id), n=id=>parseFloat($(id).value)||0;
+const pct=x=>isFinite(x)?(x*100).toFixed(2)+'%':'–';
+const usd=x=>isFinite(x)&&x>=0?'$'+Math.round(x).toLocaleString():'–';
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1300)};
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy failed'));
+
+function show(p){document.querySelectorAll('.tab,.panel').forEach(e=>e.classList.remove('on'));
+ document.querySelector(`.tab[data-p="${p}"]`).classList.add('on');$(p).classList.add('on')}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{show(t.dataset.p);history.replaceState(null,'','#'+t.dataset.p)});
+
+// standard normal CDF (Abramowitz-Stegun 26.2.17)
+function cdf(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);
+ const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+
+function ab(){
+ const va=n('va'),ca=n('ca'),vb=n('vb'),cb=n('cb'),days=n('days');
+ const v=$('verdict');
+ if(!(va>0&&vb>0)||ca>va||cb>vb||ca<0||cb<0){v.className='verdict bad';v.textContent='Check your numbers: conversions can’t be more than visitors.';$('need').textContent='';['ra','rb','lift','conf','pwin','ci'].forEach(i=>$(i).textContent='–');return}
+ const pa=ca/va,pb=cb/vb,p=(ca+cb)/(va+vb),se=Math.sqrt(p*(1-p)*(1/va+1/vb));
+ const z=(pb-pa)/se,c=se>0?1-2*(1-cdf(Math.abs(z))):0;
+ $('ra').textContent=pct(pa);$('rb').textContent=pct(pb);
+ const lift=(pb-pa)/pa;$('lift').textContent=isFinite(lift)?(lift>0?'+':'')+(lift*100).toFixed(1)+'%':'–';
+ $('conf').textContent=(c*100).toFixed(1)+'%';$('confbar').style.width=c*100+'%';
+ // Bayesian: Beta(1+c,1+n-c) posteriors, normal approximation
+ const m=(a,b)=>a/(a+b),vr=(a,b)=>a*b/((a+b)**2*(a+b+1));
+ const aA=1+ca,bA=1+va-ca,aB=1+cb,bB=1+vb-cb;
+ const pw=cdf((m(aB,bB)-m(aA,bA))/Math.sqrt(vr(aA,bA)+vr(aB,bB)));
+ $('pwin').textContent=(pw*100).toFixed(1)+'%';
+ // 95% CI for relative lift (unpooled SE on the difference, divided by A's rate)
+ const seu=Math.sqrt(pa*(1-pa)/va+pb*(1-pb)/vb),lo=(pb-pa-1.96*seu)/pa,hi=(pb-pa+1.96*seu)/pa;
+ const f=x=>(x>0?'+':'')+(x*100).toFixed(0)+'%';
+ $('ci').textContent=pa>0?`${f(lo)} to ${f(hi)}`:'–';
+ let msg='',need=0;
+ if(pa>0&&pb!==pa){const za=1.96,zb=.8416,pbar=(pa+pb)/2;
+  need=Math.ceil((za*Math.sqrt(2*pbar*(1-pbar))+zb*Math.sqrt(pa*(1-pa)+pb*(1-pb)))**2/(pb-pa)**2);
+  msg=`To reliably detect a lift this size you need about ${need.toLocaleString()} visitors per page (95% confidence, 80% power).`;
+  const perDay=(va+vb)/2/days;
+  if(days>0&&perDay>0){const have=Math.min(va,vb),left=Math.ceil((need-have)/perDay);
+   msg+= left>0?` At your current traffic that's about ${left} more day${left===1?'':'s'}.`:' You already have enough traffic.'}}
+ $('need').textContent=msg;
+ const w=pb>pa?'B':'A', enough=need>0&&Math.min(va,vb)>=need;
+ if(c>=.95&&enough){v.className='verdict good';v.textContent=`${w} wins. Real difference at 95% confidence with a full sample. Ship it.`}
+ else if(c>=.95){v.className='verdict good';v.textContent=`${w} is winning at 95% confidence. Let it reach the full sample below before you call it.`}
+ else{v.className='verdict wait';v.textContent='Not significant yet. Keep the test running.'}
+}
+
+let mode='fwd';
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;
+ document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
+ $('budWrap').style.display=mode==='fwd'?'':'none';$('goalWrap').style.display=mode==='rev'?'':'none';fn()});
+function fn(){
+ const r=n('bk')/100*n('sh')/100*n('cl')/100; // lead -> sale
+ let bud,leads;
+ if(mode==='fwd'){bud=n('bud');leads=bud/n('cpl')}else{leads=n('goal')/r;bud=leads*n('cpl')}
+ const bk=leads*n('bk')/100,sh=bk*n('sh')/100,s=leads*r,rv=s*n('rev');
+ const steps=[['Leads',leads],['Booked calls',bk],['Shows',sh],['Sales',s]],max=leads||1;
+ $('funnel').innerHTML=steps.map(([k,v])=>`<div><div class="row"><span>${k}</span><b>${isFinite(v)?(k==='Sales'?v.toFixed(1):Math.round(v).toLocaleString()):'–'}</b></div><div class="bar"><i style="width:${isFinite(v)?Math.max(2,v/max*100):0}%"></i></div></div>`).join('');
+ $('headK').textContent=mode==='fwd'?'Sales':'Budget needed';
+ $('sales').textContent=mode==='fwd'?(isFinite(s)?s.toFixed(1):'–'):usd(bud);
+ $('cps').textContent=usd(bud/s);$('revt').textContent=usd(rv);
+ $('roas').textContent=isFinite(rv/bud)&&bud>0?(rv/bud).toFixed(2)+'x':'–';
+ $('be').textContent=isFinite(r*n('rev'))?'$'+(r*n('rev')).toFixed(2):'–';
+ const rates=[['booking rate',n('bk')],['show rate',n('sh')],['close rate',n('cl')]].sort((a,b)=>a[1]-b[1]);
+ const l=$('lever');l.className='verdict wait';
+ if(mode==='fwd')l.textContent=`Every stage multiplies. Raising any one by 10% adds ${isFinite(s)?(s*.1).toFixed(1):'–'} sales for the same spend. Your lowest stage is ${rates[0][0]} at ${rates[0][1]}%.`;
+ else l.textContent=`Every stage multiplies. Raising any one by 10% cuts the budget you need by about ${usd(bud-bud/1.1)}. Your lowest stage is ${rates[0][0]} at ${rates[0][1]}%.`;
+}
+
+const clean=s=>s.trim().split(/(\{\{?[^}]*\}?\})/).map(p=>/^\{/.test(p)?p:p.toLowerCase().replace(/\s+/g,'_')).join('');
+const PRESETS={
+ meta:{us:'facebook',um:'paid_social',uc:'{{campaign.name}}',ucn:'{{adset.name}}',ut:'{{ad.name}}'},
+ google:{us:'google',um:'cpc',uc:'{campaignid}',ucn:'{adgroupid}',ut:'{keyword}'},
+ email:{us:'newsletter',um:'email',uc:'',ucn:'',ut:''}};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+ Object.entries(PRESETS[b.dataset.preset]).forEach(([k,v])=>$(k).value=v);
+ document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('on',x===b));utm()});
+function utm(){
+ let out;try{const u=new URL($('u').value.trim());
+  const qs=[...u.searchParams].filter(([k])=>!k.startsWith('utm_')).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v));
+  [['utm_source','us'],['utm_medium','um'],['utm_campaign','uc'],['utm_content','ucn'],['utm_term','ut']].forEach(([k,id])=>{
+   const v=clean($(id).value);if(v)qs.push(k+'='+encodeURIComponent(v).replace(/%7B/g,'{').replace(/%7D/g,'}'))});
+  out=u.origin+u.pathname+(qs.length?'?'+qs.join('&'):'')+u.hash}catch(e){out='Enter a full URL starting with https://'}
+ $('uout').textContent=out}
+$('ucopy').onclick=()=>copy($('uout').textContent);
+
+// shareable links: inputs live in the hash, e.g. #ab?va=100&ca=10
+const FIELDS={ab:['va','ca','vb','cb','days'],fn:['bud','goal','cpl','bk','sh','cl','rev']};
+document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{
+ const p=b.dataset.share,q=new URLSearchParams(FIELDS[p].map(k=>[k,$(k).value]));if(p==='fn')q.set('mode',mode);
+ const url=location.origin+location.pathname+'#'+p+'?'+q;history.replaceState(null,'','#'+p+'?'+q);copy(url)});
+(function load(){const h=location.hash.slice(1);if(!h)return;const [p,qs]=h.split('?');if(!$(p))return;show(p);
+ if(qs){const q=new URLSearchParams(qs);(FIELDS[p]||[]).forEach(k=>{if(q.has(k))$(k).value=q.get(k)});
+  if(q.get('mode')==='rev')document.querySelector('[data-mode="rev"]').click()}})();
+
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{ab();fn();utm()}));ab();fn();utm();
+</script>
+</body>
+</html>
